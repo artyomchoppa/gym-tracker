@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Трекер тренировок и веса</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    [data-theme="light"] {
+      --bg-base: #edf2f9;
+      --bg-mesh:
+        radial-gradient(circle at 8% 6%, rgba(191, 219, 254, 0.72) 0%, transparent 46%),
+        radial-gradient(circle at 92% 10%, rgba(224, 231, 255, 0.78) 0%, transparent 44%),
+        radial-gradient(circle at 84% 88%, rgba(199, 210, 254, 0.45) 0%, transparent 48%),
+        radial-gradient(circle at 14% 92%, rgba(203, 213, 225, 0.5) 0%, transparent 46%),
+        linear-gradient(180deg, #f4f7fc 0%, #e7eef8 100%);
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-bg-strong: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --border-soft: rgba(148, 163, 184, 0.22);
+      --surface-subtle: rgba(241, 245, 252, 0.82);
+      --glass-shadow: 0 10px 30px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --nav-shadow: 0 -6px 24px rgba(15, 23, 42, 0.07);
+      --input-bg: rgba(255, 255, 255, 0.94);
+      --input-border: rgba(148, 163, 184, 0.34);
+
+      --text-main: #0f172a;
+      --text-sec: #334155;
+      --text-muted: #64748b;
+      --text-faint: #94a3b8;
+
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --accent-text: #1d4ed8;
+      --emerald: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.13);
+      --emerald-text: #047857;
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+
+      --day-active-bg: #0f172a;
+      --day-active-text: #ffffff;
+      --modal-backdrop: rgba(15, 23, 42, 0.34);
+
+      --chart-grid: rgba(148, 163, 184, 0.28);
+      --chart-text: #64748b;
+      --chart-point-fill: #ffffff;
+      --chart-line: #2563eb;
+      --chart-weight: #0284c7;
+    }
+
+    [data-theme="dark"] {
+      --bg-base: #090d16;
+      --bg-mesh:
+        radial-gradient(circle at 10% 8%, rgba(37, 99, 235, 0.18) 0%, transparent 48%),
+        radial-gradient(circle at 90% 12%, rgba(99, 102, 241, 0.16) 0%, transparent 44%),
+        radial-gradient(circle at 80% 90%, rgba(14, 165, 233, 0.12) 0%, transparent 46%),
+        linear-gradient(180deg, #090d16 0%, #0d1322 100%);
+      --glass-bg: rgba(17, 24, 39, 0.68);
+      --glass-bg-strong: rgba(15, 23, 42, 0.9);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --border-soft: rgba(148, 163, 184, 0.14);
+      --surface-subtle: rgba(30, 41, 59, 0.62);
+      --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --nav-shadow: 0 -8px 28px rgba(0, 0, 0, 0.52);
+      --input-bg: rgba(15, 23, 42, 0.92);
+      --input-border: rgba(148, 163, 184, 0.24);
+
+      --text-main: #f8fafc;
+      --text-sec: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-faint: #64748b;
+
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.2);
+      --accent-text: #93c5fd;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.18);
+      --emerald-text: #6ee7b7;
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.15);
+
+      --day-active-bg: #3b82f6;
+      --day-active-text: #ffffff;
+      --modal-backdrop: rgba(2, 6, 23, 0.72);
+
+      --chart-grid: rgba(148, 163, 184, 0.16);
+      --chart-text: #94a3b8;
+      --chart-point-fill: #0f172a;
+      --chart-line: #60a5fa;
+      --chart-weight: #38bdf8;
+    }
+
+    .theme-switching *,
+    .theme-switching *::before,
+    .theme-switching *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-base);
+      background-image: var(--bg-mesh);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display, .num {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    /* Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 94px;
+    }
+
+    /* Glass Surfaces */
+    .glass,
+    .glass-header,
+    .glass-nav,
+    .glass-modal {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .glass-nav,
+    .glass-modal {
+      background: var(--glass-bg-strong);
+    }
+
+    .glass-nav {
+      box-shadow: var(--nav-shadow);
+    }
+
+    .surface-subtle {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+    }
+
+    .glass-input {
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      width: 100%;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .glass-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .glass-input::placeholder {
+      color: var(--text-faint);
+    }
+
+    /* Header */
+    .header-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 12px 14px 8px;
+    }
+
+    .glass-header {
+      border-radius: 20px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 1px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sec);
+    }
+
+    .streak-pill {
+      height: 36px;
+      padding: 0 10px 0 8px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Main */
+    .app-main {
+      flex: 1;
+      padding: 4px 14px 14px;
+    }
+
+    .view-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Layout Helpers */
+    .card { border-radius: 22px; padding: 16px; }
+    .card-sm { border-radius: 16px; padding: 12px 14px; }
+    .row { display: flex; align-items: center; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .col { display: flex; flex-direction: column; }
+    .gap-4 { gap: 4px; }
+    .gap-6 { gap: 6px; }
+    .gap-8 { gap: 8px; }
+    .gap-10 { gap: 10px; }
+    .gap-12 { gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .text-center { text-align: center; }
+
+    /* Typography */
+    .t-xs { font-size: 11px; }
+    .t-sm { font-size: 12px; }
+    .t-base { font-size: 14px; }
+    .t-lg { font-size: 16px; }
+    .t-xl { font-size: 22px; }
+    .t-2xl { font-size: 30px; line-height: 1.1; }
+    .fw-500 { font-weight: 500; }
+    .fw-600 { font-weight: 600; }
+    .fw-700 { font-weight: 700; }
+    .fw-800 { font-weight: 800; }
+    .c-main { color: var(--text-main); }
+    .c-sec { color: var(--text-sec); }
+    .c-muted { color: var(--text-muted); }
+    .c-faint { color: var(--text-faint); }
+    .c-accent { color: var(--accent); }
+    .c-emerald { color: var(--emerald); }
+    .c-rose { color: var(--rose); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .badge-gym { background: var(--accent-soft); color: var(--accent-text); }
+    .badge-home { background: var(--emerald-soft); color: var(--emerald-text); }
+    .badge-rest { background: var(--surface-subtle); color: var(--text-muted); border: 1px solid var(--border-soft); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 13px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn-full { width: 100%; }
+    .btn-lg { padding: 12px 16px; font-size: 13px; border-radius: 15px; }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 10px; }
+    .btn-xs { padding: 5px 8px; font-size: 11px; border-radius: 9px; }
+    .btn-primary { background: var(--accent); color: #ffffff; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25); }
+    .btn-emerald { background: var(--emerald); color: #ffffff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25); }
+    .btn-subtle { background: var(--surface-subtle); border: 1px solid var(--border-soft); color: var(--text-main); }
+    .btn-danger { background: var(--rose-soft); color: var(--rose); }
+
+    /* Day Strip */
+    .day-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .day-btn {
+      padding: 9px 2px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .day-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+    }
+
+    /* Segmented Control */
+    .segmented {
+      padding: 4px;
+      border-radius: 15px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .segmented-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .seg-btn {
+      padding: 8px 6px;
+      border-radius: 11px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: var(--text-muted);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-soft);
+      width: 100%;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border-soft);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    /* Sets */
+    .set-head,
+    .set-row {
+      display: grid;
+      grid-template-columns: 26px 1fr 1fr 34px 26px;
+      align-items: center;
+      gap: 6px;
+    }
+    .set-head {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0 2px;
+    }
+    .set-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+    }
+    .set-input {
+      text-align: center;
+      padding: 7px 4px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+    }
+    .set-check {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-faint);
+    }
+    .set-check.done {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+    .mini-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-faint);
+    }
+    .mini-icon-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text-main);
+    }
+    .mini-icon-btn.danger:hover {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+    .set-row.is-done { opacity: 0.68; }
+
+    /* Bottom Nav */
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      z-index: 40;
+      padding: 6px 14px 12px;
+    }
+    .glass-nav {
+      border-radius: 22px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 4px;
+      border-radius: 16px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    /* Pills */
+    .pills-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .pills-row::-webkit-scrollbar { display: none; }
+    .pill-btn {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      color: var(--text-sec);
+    }
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Achievements Medallion */
+    .award-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .medallion {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-faint);
+    }
+    .tier-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tier-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border-soft);
+    }
+
+    /* Picker Item */
+    .picker-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+    }
+    .picker-item:hover {
+      border-color: var(--accent);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--modal-backdrop);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    @media (min-width: 500px) {
+      .modal-overlay { align-items: center; }
+    }
+    .glass-modal {
+      width: 100%;
+      max-width: 420px;
+      max-height: 86vh;
+      overflow-y: auto;
+      border-radius: 26px;
+      padding: 18px;
+    }
+
+    /* Chart */
+    .chart-box {
+      width: 100%;
+      height: 176px;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--text-main);
+      color: var(--bg-base);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+      max-width: 90vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Header -->
+    <div class="header-wrap">
+      <header class="glass-header">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
+          </div>
+          <div style="min-width:0;">
+            <h1 id="header-title" class="brand-title">Тренировка</h1>
+            <p id="header-sub" class="brand-sub">Гибридный 7-дневный план</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="streak-btn" class="streak-pill surface-subtle" onclick="openStreakModal()" title="Серия тренировок">
+            <span id="streak-icon" class="row"></span>
+            <span id="streak-count" class="num">0</span>
+          </button>
+          <button class="icon-btn surface-subtle" onclick="openBackupModal()" title="Резервная копия">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+          <button id="theme-btn" class="icon-btn surface-subtle" onclick="toggleTheme()" title="Сменить тему"></button>
+        </div>
+      </header>
+    </div>
+
+    <!-- 4 Mounted Tabs -->
+    <main class="app-main">
+      <section id="view-workouts" class="view-section"></section>
+      <section id="view-stats" class="view-section hidden"></section>
+      <section id="view-weight" class="view-section hidden"></section>
+      <section id="view-awards" class="view-section hidden"></section>
+    </main>
+
+    <!-- Fixed Glass Bottom Navigation -->
+    <div class="bottom-nav-wrap">
+      <nav class="glass-nav">
+        <button id="nav-workouts" class="nav-btn active" onclick="switchTab('workouts')">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
+          <span>Тренировка</span>
+        </button>
+        <button id="nav-stats" class="nav-btn" onclick="switchTab('stats')">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>Статистика</span>
+        </button>
+        <button id="nav-weight" class="nav-btn" onclick="switchTab('weight')">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="m8 7 4-4 4 4"/><path d="m8 17 4 4 4-4"/><rect x="3" y="8" width="18" height="8" rx="2"/></svg>
+          <span>Вес</span>
+        </button>
+        <button id="nav-awards" class="nav-btn" onclick="switchTab('awards')">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          <span>Награды</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden" onclick="onModalBackdropClick(event)">
+    <div id="modal-box" class="glass-modal"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, EXERCISE LIBRARY, STREAK & ACHIEVEMENTS
+    // =========================================================================
+    const STORAGE_KEY = 'iron_glass_tracker_v4';
+    const LEGACY_KEYS = ['iron_glass_tracker_v3', 'iron_glass_app_data_v2', 'fitglass_app_v2', 'fitglass_app_v1'];
+
+    const MUSCLE_GROUPS = ['Все', 'Грудь', 'Спина', 'Ноги', 'Руки', 'Предплечья', 'Плечи'];
+
+    const EXERCISE_LIBRARY = [
+      // Грудь
+      { name: 'Жим на наклонной скамье 30°', group: 'Грудь', sets: 4, reps: 8, weight: 50 },
+      { name: 'Жим гантелей на горизонтальной скамье', group: 'Грудь', sets: 3, reps: 10, weight: 22 },
+      { name: 'Бабочка', group: 'Грудь', sets: 3, reps: 12, weight: 40 },
+      { name: 'Жим штанги лежа', group: 'Грудь', sets: 4, reps: 8, weight: 60 },
+      { name: 'Отжимания на брусьях', group: 'Грудь', sets: 3, reps: 12, weight: 0 },
+      { name: 'Отжимания от пола', group: 'Грудь', sets: 4, reps: 15, weight: 0 },
+      // Спина
+      { name: 'Подтягивания', group: 'Спина', sets: 3, reps: 3, weight: 0 },
+      { name: 'Верхняя тяга блока', group: 'Спина', sets: 4, reps: 10, weight: 55 },
+      { name: 'Средняя тяга', group: 'Спина', sets: 4, reps: 10, weight: 50 },
+      { name: 'Тяга в кроссовере сверху к низу живота', group: 'Спина', sets: 3, reps: 12, weight: 25 },
+      { name: 'Тяга штанги в наклоне', group: 'Спина', sets: 4, reps: 8, weight: 50 },
+      { name: 'Тяга гантели одной рукой в наклоне', group: 'Спина', sets: 3, reps: 10, weight: 20 },
+      // Ноги
+      { name: 'Приседания со штангой', group: 'Ноги', sets: 4, reps: 8, weight: 60 },
+      { name: 'Румынская тяга со штангой', group: 'Ноги', sets: 3, reps: 10, weight: 60 },
+      { name: 'Болгарские выпады с гантелями', group: 'Ноги', sets: 3, reps: 12, weight: 7.5 },
+      { name: 'Подъемы на носки в тренажере', group: 'Ноги', sets: 4, reps: 18, weight: 50 },
+      { name: 'Подъемы на носок на одной ноге', group: 'Ноги', sets: 4, reps: 18, weight: 7.5 },
+      { name: 'Жим ногами в тренажере', group: 'Ноги', sets: 4, reps: 10, weight: 120 },
+      // Руки
+      { name: 'Сгибания рук с гантелями с супинацией', group: 'Руки', sets: 4, reps: 12, weight: 7.5 },
+      { name: 'Французский жим с гантелью/штангой', group: 'Руки', sets: 4, reps: 12, weight: 10 },
+      { name: 'Молотковые сгибания', group: 'Руки', sets: 4, reps: 12, weight: 7.5 },
+      { name: 'Разгибания руки в наклоне', group: 'Руки', sets: 3, reps: 15, weight: 5 },
+      { name: 'Отжимания узким хватом', group: 'Руки', sets: 4, reps: 15, weight: 0 },
+      { name: 'Концентрированные сгибания', group: 'Руки', sets: 4, reps: 12, weight: 7.5 },
+      { name: 'Разгибания одной рукой из-за головы', group: 'Руки', sets: 4, reps: 12, weight: 5 },
+      // Предплечья
+      { name: 'Сгибания Зоттмана', group: 'Предплечья', sets: 3, reps: 12, weight: 7.5 },
+      { name: 'Сгибания запястий ладонями вверх', group: 'Предплечья', sets: 4, reps: 18, weight: 7.5 },
+      { name: 'Разгибания запястий ладонями вниз', group: 'Предплечья', sets: 3, reps: 18, weight: 5 },
+      { name: 'Подъем штанги на бицепс обратным хватом', group: 'Предплечья', sets: 4, reps: 12, weight: 15 },
+      { name: 'Вращения кистью с утяжеленным краем гантели', group: 'Предплечья', sets: 3, reps: 15, weight: 5 },
+      { name: 'Прогулка фермера', group: 'Предплечья', sets: 3, reps: 40, weight: 15 },
+      // Плечи
+      { name: 'Махи гантелями в стороны', group: 'Плечи', sets: 5, reps: 18, weight: 5 },
+      { name: 'Жим гантелей сидя', group: 'Плечи', sets: 4, reps: 12, weight: 7.5 },
+      { name: 'Махи в наклоне', group: 'Плечи', sets: 4, reps: 18, weight: 5 },
+      { name: 'Махи в стороны', group: 'Плечи', sets: 3, reps: 20, weight: 5 },
+      { name: 'Армейский жим штанги стоя', group: 'Плечи', sets: 4, reps: 8, weight: 35 }
+    ];
+
+    // 7-tier flame scale
+    const STREAK_TIERS = [
+      { min: 0, label: '0 дней', name: 'Пепельный серый', outer: '#94a3b8', inner: '#cbd5e1' },
+      { min: 1, label: '1–2 дня', name: 'Теплый янтарный', outer: '#f59e0b', inner: '#fde68a' },
+      { min: 3, label: '3–6 дней', name: 'Яркий оранжевый', outer: '#f97316', inner: '#fed7aa' },
+      { min: 7, label: '7–13 дней', name: 'Алый огонь', outer: '#ef4444', inner: '#fca5a5' },
+      { min: 14, label: '14–29 дней', name: 'Фиолетовое пламя', outer: '#8b5cf6', inner: '#ddd6fe' },
+      { min: 30, label: '30–59 дней', name: 'Электрический синий', outer: '#2563eb', inner: '#93c5fd' },
+      { min: 60, label: '60+ дней', name: 'Ледяной голубой', outer: '#38bdf8', inner: '#e0f2fe' }
+    ];
+
+    const TIER_NAMES = ['Бронза', 'Серебро', 'Золото', 'Платина', 'Легенда'];
+    const TIER_STYLES = [
+      { color: '#d97706', bg: 'rgba(217, 119, 6, 0.14)', border: 'rgba(217, 119, 6, 0.45)', glow: '0 0 14px rgba(217, 119, 6, 0.22)' },
+      { color: '#64748b', bg: 'rgba(148, 163, 184, 0.18)', border: 'rgba(148, 163, 184, 0.55)', glow: '0 0 14px rgba(148, 163, 184, 0.24)' },
+      { color: '#eab308', bg: 'rgba(234, 179, 8, 0.16)', border: 'rgba(234, 179, 8, 0.55)', glow: '0 0 16px rgba(234, 179, 8, 0.28)' },
+      { color: '#0ea5e9', bg: 'rgba(14, 165, 233, 0.16)', border: 'rgba(56, 189, 248, 0.55)', glow: '0 0 18px rgba(56, 189, 248, 0.32)' },
+      { color: '#a855f7', bg: 'rgba(168, 85, 247, 0.18)', border: 'rgba(192, 132, 252, 0.6)', glow: '0 0 20px rgba(168, 85, 247, 0.38)' }
+    ];
+
+    // 15 unique custom SVG icons for achievements
+    const AWARD_ICONS = {
+      total_workouts: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+      streak_best: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+      gym_sessions: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5 17.5 17.5"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>',
+      home_sessions: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+      total_sets: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+      total_tonnage: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 0-4 4v2H5l-1 12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2L19 8h-3V6a4 4 0 0 0-4-4Z"/><circle cx="12" cy="14" r="2.5"/></svg>',
+      single_tonnage: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      arm_sets: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17c-2.5 0-4-1.8-4-4.5C3 9 5.5 6 8.5 6c1.5 0 2.5.8 3 2 .8-1 2.2-1.5 3.8-1.5 3 0 5.7 2.2 5.7 5.5 0 3-2.5 5-6 5H7Z"/><path d="M11.5 11.5c.8-1 2-1.5 3.5-1.5"/></svg>',
+      forearm_sets: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M6 14a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6v-3a2 2 0 0 0-2-2h-1"/></svg>',
+      leg_sets: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V8l6-4 6 4v12"/><path d="M10 20v-7h4v7"/></svg>',
+      back_sets: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v8"/><path d="M8 10l4 2 4-2"/></svg>',
+      chest_sets: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+      weight_logs: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 11.5a4.5 4.5 0 0 1 9 0"/><path d="M12 11.5l2-2.5"/></svg>',
+      active_weeks: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>',
+      total_minutes: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>'
+    };
+
+    const ACHIEVEMENTS_DEF = [
+      { id: 'total_workouts', cat: 'Тренировки', title: 'Железная привычка', desc: 'Завершено тренировок', unit: '', levels: [1, 5, 15, 40, 100], calc: m => m.totalWorkouts },
+      { id: 'streak_best', cat: 'Дисциплина', title: 'Несгибаемый огонь', desc: 'Лучшая серия тренировок', unit: 'дн.', levels: [2, 5, 14, 30, 60], calc: m => m.bestStreak },
+      { id: 'gym_sessions', cat: 'Тренировки', title: 'Хозяин зала', desc: 'Тренировок в зале', unit: '', levels: [1, 5, 12, 25, 60], calc: m => m.gymWorkouts },
+      { id: 'home_sessions', cat: 'Тренировки', title: 'Домашний атлет', desc: 'Тренировок дома', unit: '', levels: [1, 5, 15, 35, 75], calc: m => m.homeWorkouts },
+      { id: 'total_sets', cat: 'Объем', title: 'Мастер объема', desc: 'Выполнено подходов', unit: '', levels: [20, 100, 300, 750, 1500], calc: m => m.totalSets },
+      { id: 'total_tonnage', cat: 'Объем', title: 'Тоннаж стали', desc: 'Поднято суммарно', unit: 'кг', levels: [2000, 15000, 50000, 150000, 400000], calc: m => Math.round(m.totalTonnage) },
+      { id: 'single_tonnage', cat: 'Объем', title: 'Мощная сессия', desc: 'Рекорд тоннажа за 1 тренировку', unit: 'кг', levels: [1000, 3000, 6000, 10000, 15000], calc: m => Math.round(m.maxSessionTonnage) },
+      { id: 'arm_sets', cat: 'Объем', title: 'Стальные руки', desc: 'Подходов на бицепс и трицепс', unit: '', levels: [15, 60, 150, 350, 700], calc: m => m.armSets },
+      { id: 'forearm_sets', cat: 'Объем', title: 'Хват титана', desc: 'Подходов на предплечья', unit: '', levels: [10, 40, 100, 250, 500], calc: m => m.forearmSets },
+      { id: 'leg_sets', cat: 'Объем', title: 'Фундамент', desc: 'Подходов на ноги и икры', unit: '', levels: [10, 40, 100, 250, 500], calc: m => m.legSets },
+      { id: 'back_sets', cat: 'Объем', title: 'Широкая спина', desc: 'Подходов на спину', unit: '', levels: [10, 40, 100, 250, 500], calc: m => m.backSets },
+      { id: 'chest_sets', cat: 'Объем', title: 'Мощный жим', desc: 'Подходов на грудь', unit: '', levels: [10, 40, 100, 250, 500], calc: m => m.chestSets },
+      { id: 'weight_logs', cat: 'Дисциплина', title: 'Контроль формы', desc: 'Записей веса тела', unit: '', levels: [2, 7, 15, 30, 60], calc: m => m.weightLogs },
+      { id: 'active_weeks', cat: 'Дисциплина', title: 'Стабильный ритм', desc: 'Активных недель с тренировками', unit: 'нед.', levels: [1, 3, 6, 12, 24], calc: m => m.activeWeeks },
+      { id: 'total_minutes', cat: 'Дисциплина', title: 'Время под нагрузкой', desc: 'Минут в тренировках', unit: 'мин', levels: [30, 180, 600, 1500, 3600], calc: m => Math.round(m.totalMinutes) }
+    ];
+
+    // =========================================================================
+    // 2. DEFAULT STATE & SAFE STORAGE
+    // =========================================================================
+    function makeSets(count, weight, reps) {
+      const arr = [];
+      for (let i = 0; i < count; i++) {
+        arr.push({ weight: Number(weight) || 0, reps: Number(reps) || 0, done: false });
+      }
+      return arr;
+    }
+
+    function createDefaultPlan() {
+      return [
+        {
+          id: 'mon', short: 'Пн', name: 'Понедельник', location: 'gym', focus: 'Грудь + Присед + Икры',
+          exercises: [
+            { id: 'e1', name: 'Приседания со штангой', group: 'Ноги', sets: makeSets(4, 60, 8) },
+            { id: 'e2', name: 'Жим на наклонной скамье 30°', group: 'Грудь', sets: makeSets(4, 50, 8) },
+            { id: 'e3', name: 'Жим гантелей на горизонтальной скамье', group: 'Грудь', sets: makeSets(3, 22, 10) },
+            { id: 'e4', name: 'Бабочка', group: 'Грудь', sets: makeSets(3, 40, 12) },
+            { id: 'e5', name: 'Подъемы на носки в тренажере', group: 'Ноги', sets: makeSets(4, 50, 18) }
+          ]
+        },
+        {
+          id: 'tue', short: 'Вт', name: 'Вторник', location: 'home', focus: 'Руки + Предплечья',
+          exercises: [
+            { id: 'e6', name: 'Сгибания рук с гантелями с супинацией', group: 'Руки', sets: makeSets(4, 7.5, 12) },
+            { id: 'e7', name: 'Французский жим с гантелью/штангой', group: 'Руки', sets: makeSets(4, 10, 12) },
+            { id: 'e8', name: 'Молотковые сгибания', group: 'Руки', sets: makeSets(4, 7.5, 12) },
+            { id: 'e9', name: 'Разгибания руки в наклоне', group: 'Руки', sets: makeSets(3, 5, 15) },
+            { id: 'e10', name: 'Сгибания Зоттмана', group: 'Предплечья', sets: makeSets(3, 7.5, 12) },
+            { id: 'e11', name: 'Сгибания запястий ладонями вверх', group: 'Предплечья', sets: makeSets(4, 7.5, 18) },
+            { id: 'e12', name: 'Разгибания запястий ладонями вниз', group: 'Предплечья', sets: makeSets(3, 5, 18) }
+          ]
+        },
+        {
+          id: 'wed', short: 'Ср', name: 'Среда', location: 'home', focus: 'Плечи + Односторонние ноги',
+          exercises: [
+            { id: 'e13', name: 'Болгарские выпады с гантелями', group: 'Ноги', sets: makeSets(3, 7.5, 12) },
+            { id: 'e14', name: 'Подъемы на носок на одной ноге', group: 'Ноги', sets: makeSets(4, 7.5, 18) },
+            { id: 'e15', name: 'Махи гантелями в стороны', group: 'Плечи', sets: makeSets(5, 5, 18) },
+            { id: 'e16', name: 'Жим гантелей сидя', group: 'Плечи', sets: makeSets(4, 7.5, 12) },
+            { id: 'e17', name: 'Махи в наклоне', group: 'Плечи', sets: makeSets(4, 5, 18) }
+          ]
+        },
+        {
+          id: 'thu', short: 'Чт', name: 'Четверг', location: 'rest', focus: 'День восстановления',
+          exercises: []
+        },
+        {
+          id: 'fri', short: 'Пт', name: 'Пятница', location: 'gym', focus: 'Спина + Румынская тяга + Икры',
+          exercises: [
+            { id: 'e18', name: 'Подтягивания', group: 'Спина', sets: makeSets(3, 0, 3) },
+            { id: 'e19', name: 'Верхняя тяга блока', group: 'Спина', sets: makeSets(4, 55, 10) },
+            { id: 'e20', name: 'Средняя тяга', group: 'Спина', sets: makeSets(4, 50, 10) },
+            { id: 'e21', name: 'Тяга в кроссовере сверху к низу живота', group: 'Спина', sets: makeSets(3, 25, 12) },
+            { id: 'e22', name: 'Румынская тяга со штангой', group: 'Ноги', sets: makeSets(3, 60, 10) },
+            { id: 'e23', name: 'Подъемы на носки в тренажере', group: 'Ноги', sets: makeSets(4, 50, 18) }
+          ]
+        },
+        {
+          id: 'sat', short: 'Сб', name: 'Суббота', location: 'home', focus: 'Руки + Предплечья + Дельты',
+          exercises: [
+            { id: 'e24', name: 'Подъем штанги на бицепс обратным хватом', group: 'Предплечья', sets: makeSets(4, 15, 12) },
+            { id: 'e25', name: 'Отжимания узким хватом', group: 'Руки', sets: makeSets(4, 0, 15) },
+            { id: 'e26', name: 'Концентрированные сгибания', group: 'Руки', sets: makeSets(4, 7.5, 12) },
+            { id: 'e27', name: 'Разгибания одной рукой из-за головы', group: 'Руки', sets: makeSets(4, 5, 12) },
+            { id: 'e28', name: 'Вращения кистью с утяжеленным краем гантели', group: 'Предплечья', sets: makeSets(3, 5, 15) },
+            { id: 'e29', name: 'Махи в стороны', group: 'Плечи', sets: makeSets(3, 5, 20) }
+          ]
+        },
+        {
+          id: 'sun', short: 'Вс', name: 'Воскресенье', location: 'rest', focus: 'День восстановления',
+          exercises: []
+        }
+      ];
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function createDefaultState() {
+      return {
+        version: 4,
+        theme: 'light',
+        plan: createDefaultPlan(),
+        history: [],
+        weightLogs: [{ id: 'w_init', date: todayISO(), weight: 93.2 }],
+        customExercises: [],
+        streak: { current: 0, best: 0, lastDate: null },
+        selectedStatsExercise: 'Приседания со штангой',
+        statsMetric: 'weight' // 'weight' | 'volume'
+      };
+    }
+
+    function validateState(raw) {
+      const def = createDefaultState();
+      if (!raw || typeof raw !== 'object') return def;
+
+      const merged = {
+        version: 4,
+        theme: raw.theme === 'dark' ? 'dark' : 'light',
+        plan: def.plan,
+        history: Array.isArray(raw.history) ? raw.history.filter(x => x && typeof x === 'object') : [],
+        weightLogs: Array.isArray(raw.weightLogs) && raw.weightLogs.length > 0
+          ? raw.weightLogs.filter(w => w && typeof w.weight === 'number' && !isNaN(w.weight))
+          : def.weightLogs,
+        customExercises: Array.isArray(raw.customExercises) ? raw.customExercises.filter(x => x && x.name) : [],
+        streak: {
+          current: Number(raw.streak && raw.streak.current) || 0,
+          best: Number(raw.streak && raw.streak.best) || 0,
+          lastDate: (raw.streak && raw.streak.lastDate) || null
+        },
+        selectedStatsExercise: typeof raw.selectedStatsExercise === 'string' && raw.selectedStatsExercise
+          ? raw.selectedStatsExercise : def.selectedStatsExercise,
+        statsMetric: raw.statsMetric === 'volume' ? 'volume' : 'weight'
+      };
+
+      if (Array.isArray(raw.plan) && raw.plan.length === 7) {
+        merged.plan = raw.plan.map((d, i) => {
+          const fb = def.plan[i];
+          const loc = (d && (d.location === 'gym' || d.location === 'home' || d.location === 'rest')) ? d.location : fb.location;
+          const exList = (d && Array.isArray(d.exercises))
+            ? d.exercises.filter(e => e && e.name).map(e => ({
+                id: e.id || uid(),
+                name: String(e.name),
+                group: e.group || inferMuscleGroup(e.name),
+                sets: Array.isArray(e.sets) && e.sets.length > 0
+                  ? e.sets.map(s => ({
+                      weight: Number(s && s.weight) || 0,
+                      reps: Number(s && s.reps) || 0,
+                      done: Boolean(s && s.done)
+                    }))
+                  : makeSets(3, 10, 10)
+              }))
+            : fb.exercises;
+          return {
+            id: (d && d.id) || fb.id,
+            short: (d && d.short) || fb.short,
+            name: (d && d.name) || fb.name,
+            location: loc,
+            focus: (d && d.focus) || fb.focus,
+            exercises: exList
+          };
+        });
+      }
+
+      return merged;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return validateState(JSON.parse(raw));
+        for (const k of LEGACY_KEYS) {
+          const leg = localStorage.getItem(k);
+          if (leg) {
+            const migrated = validateState(JSON.parse(leg));
+            saveStateImmediate(migrated);
+            return migrated;
+          }
+        }
+      } catch (e) {
+        // Safe auto-recovery on corrupted storage
+      }
+      return createDefaultState();
+    }
+
+    let saveDebounceTimer = null;
+    function saveStateImmediate(target) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(target || state));
+      } catch (e) {}
+    }
+    function saveStateDebounced() {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => saveStateImmediate(state), 300);
+    }
+
+    // =========================================================================
+    // 3. RUNTIME STATE & UTILITIES
+    // =========================================================================
+    let state = loadState();
+    let currentTab = 'workouts';
+    let selectedDayIndex = (new Date().getDay() + 6) % 7;
+    let awardFilter = 'Все';
+
+    const stopwatch = { elapsedSec: 0, running: false, id: null };
+    const restTimer = { totalSec: 0, remainingSec: 0, id: null };
+    const pickerState = { mode: 'add', replaceIdx: -1, query: '', group: 'Все' };
+
+    function uid() {
+      return 'id_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDuration(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatDateShort(iso) {
+      if (!iso || typeof iso !== 'string') return '';
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}.${p[1]}` : iso;
+    }
+
+    function locationLabel(loc) {
+      return loc === 'gym' ? 'Зал' : loc === 'home' ? 'Дом' : 'Отдых';
+    }
+
+    function inferMuscleGroup(name) {
+      const n = String(name || '').toLowerCase();
+      if (n.includes('запяст') || n.includes('зоттман') || n.includes('кист') || n.includes('фермер') || n.includes('обратным хватом')) return 'Предплечья';
+      if (n.includes('бицепс') || n.includes('трицепс') || n.includes('француз') || n.includes('молот') || n.includes('сгибания') || n.includes('разгибания') || n.includes('узким хватом')) return 'Руки';
+      if (n.includes('присед') || n.includes('румынск') || n.includes('выпад') || n.includes('носк') || n.includes('ног')) return 'Ноги';
+      if ((n.includes('жим') && !n.includes('сидя') && !n.includes('армейск') && !n.includes('француз')) || n.includes('бабочк') || n.includes('брусь') || n.includes('отжимания от пола')) return 'Грудь';
+      if (n.includes('подтяг') || n.includes('тяга')) return 'Спина';
+      if (n.includes('мах') || n.includes('дельт') || n.includes('плеч') || n.includes('сидя') || n.includes('армейск')) return 'Плечи';
+      return 'Руки';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    // =========================================================================
+    // 4. THEME & BURNING DUMBBELL STREAK
+    // =========================================================================
+    function applyTheme(theme) {
+      document.documentElement.classList.add('theme-switching');
+      document.documentElement.setAttribute('data-theme', theme);
+      const btn = document.getElementById('theme-btn');
+      if (btn) {
+        btn.innerHTML = theme === 'dark'
+          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+      }
+      setTimeout(() => document.documentElement.classList.remove('theme-switching'), 50);
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(state.theme);
+      saveStateImmediate();
+    }
+
+    function getStreakTier(days) {
+      const n = Math.max(0, Number(days) || 0);
+      for (let i = STREAK_TIERS.length - 1; i >= 0; i--) {
+        if (n >= STREAK_TIERS[i].min) return STREAK_TIERS[i];
+      }
+      return STREAK_TIERS[0];
+    }
+
+    function burningDumbbellSvg(tier, size) {
+      const s = size || 20;
+      return `
+        <svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none">
+          <path d="M12.4 1.8c.5 2.3-1.4 3.5-1.4 5.4 0 1.2.8 2 1.8 2.2-.2-1.1.4-2.1 1.3-2.7 1.4 1.3 2.7 3 2.7 5.2 0 2.6-2.1 4.6-4.8 4.6s-4.8-2-4.8-4.6c0-2.8 2-4.8 3.4-6.7.7-.9 1.3-2 1.8-3.4Z" fill="${tier.outer}"/>
+          <path d="M12.1 7.6c.4 1.2-.6 2-.6 3.1 0 1.2 1 2.2 2.2 2.2 1.3 0 2.2-1 2.2-2.2 0-1.1-.6-2-1.4-2.8-.4.6-.7 1.2-.6 1.8-.6-.3-1.2-1-1.8-2.1Z" fill="${tier.inner}"/>
+          <path d="M4.5 18.2h15" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          <rect x="2.8" y="15.4" width="2.6" height="5.6" rx="1" fill="currentColor"/>
+          <rect x="6.2" y="16.2" width="2" height="4" rx="0.8" fill="currentColor"/>
+          <rect x="18.6" y="15.4" width="2.6" height="5.6" rx="1" fill="currentColor"/>
+          <rect x="15.8" y="16.2" width="2" height="4" rx="0.8" fill="currentColor"/>
+        </svg>
+      `;
+    }
+
+    function renderStreakHeader() {
+      const tier = getStreakTier(state.streak.current);
+      const iconEl = document.getElementById('streak-icon');
+      const countEl = document.getElementById('streak-count');
+      if (iconEl) iconEl.innerHTML = burningDumbbellSvg(tier, 19);
+      if (countEl) countEl.textContent = String(state.streak.current || 0);
+    }
+
+    function updateStreakOnWorkout(dateISO) {
+      const last = state.streak.lastDate;
+      if (last === dateISO) return;
+      if (!last) {
+        state.streak.current = 1;
+      } else {
+        const diff = Math.round((new Date(dateISO) - new Date(last)) / 86400000);
+        if (diff >= 1 && diff <= 3) state.streak.current += 1;
+        else if (diff > 3) state.streak.current = 1;
+      }
+      if (state.streak.current > state.streak.best) state.streak.best = state.streak.current;
+      state.streak.lastDate = dateISO;
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION
+    // =========================================================================
+    const TAB_META = {
+      workouts: { title: 'Тренировка', sub: 'Гибридный 7-дневный план' },
+      stats: { title: 'Статистика', sub: 'Прогресс и история сессий' },
+      weight: { title: 'Вес тела', sub: 'Динамика и история замеров' },
+      awards: { title: 'Награды', sub: '15 достижений • 5 ступеней' }
+    };
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['workouts', 'stats', 'weight', 'awards'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      document.getElementById('header-title').textContent = TAB_META[tab].title;
+      document.getElementById('header-sub').textContent = TAB_META[tab].sub;
+    }
+
+    // =========================================================================
+    // 6. TIMERS (STOPWATCH & REST TIMER WITH +/-15s)
+    // =========================================================================
+    function updateStopwatchDOM() {
+      const d = document.getElementById('sw-display');
+      const b = document.getElementById('sw-btn');
+      if (d) d.textContent = formatDuration(stopwatch.elapsedSec);
+      if (b) b.textContent = stopwatch.running ? 'Пауза' : 'Старт';
+    }
+
+    function toggleStopwatch() {
+      if (stopwatch.running) {
+        clearInterval(stopwatch.id);
+        stopwatch.running = false;
+      } else {
+        stopwatch.running = true;
+        stopwatch.id = setInterval(() => {
+          stopwatch.elapsedSec += 1;
+          updateStopwatchDOM();
+        }, 1000);
+      }
+      updateStopwatchDOM();
+    }
+
+    function resetStopwatch() {
+      clearInterval(stopwatch.id);
+      stopwatch.running = false;
+      stopwatch.elapsedSec = 0;
+      updateStopwatchDOM();
+    }
+
+    function updateRestTimerDOM() {
+      const d = document.getElementById('rest-display');
+      const bar = document.getElementById('rest-bar');
+      const stopBtn = document.getElementById('rest-stop');
+      if (d) d.textContent = formatDuration(restTimer.remainingSec);
+      if (bar) {
+        const pct = restTimer.totalSec > 0 ? Math.max(0, Math.min(100, (restTimer.remainingSec / restTimer.totalSec) * 100)) : 0;
+        bar.style.width = pct + '%';
+      }
+      if (stopBtn) stopBtn.classList.toggle('hidden', restTimer.remainingSec <= 0);
+    }
+
+    function startRestTimer(sec) {
+      clearInterval(restTimer.id);
+      restTimer.totalSec = sec;
+      restTimer.remainingSec = sec;
+      updateRestTimerDOM();
+      restTimer.id = setInterval(() => {
+        restTimer.remainingSec -= 1;
+        if (restTimer.remainingSec <= 0) {
+          clearInterval(restTimer.id);
+          restTimer.remainingSec = 0;
+          updateRestTimerDOM();
+          showToast('Отдых завершен — пора на подход');
+        } else {
+          updateRestTimerDOM();
+        }
+      }, 1000);
+    }
+
+    function adjustRestTimer(delta) {
+      if (restTimer.remainingSec <= 0 && delta > 0) {
+        startRestTimer(delta);
+        return;
+      }
+      restTimer.remainingSec = Math.max(0, restTimer.remainingSec + delta);
+      if (restTimer.remainingSec > restTimer.totalSec) restTimer.totalSec = restTimer.remainingSec;
+      if (restTimer.remainingSec === 0) clearInterval(restTimer.id);
+      updateRestTimerDOM();
+    }
+
+    function stopRestTimer() {
+      clearInterval(restTimer.id);
+      restTimer.totalSec = 0;
+      restTimer.remainingSec = 0;
+      updateRestTimerDOM();
+    }
+
+    // =========================================================================
+    // 7. TAB 1: WORKOUTS
+    // =========================================================================
+    function selectDay(idx) {
+      selectedDayIndex = idx;
+      renderWorkoutsTab();
+    }
+
+    function setDayLocation(loc) {
+      const day = state.plan[selectedDayIndex];
+      if (!day || day.location === loc) return;
+      day.location = loc;
+      saveStateImmediate();
+      renderWorkoutsTab();
+      showToast(`${day.name}: ${locationLabel(loc)}`);
+    }
+
+    function updateSetField(exIdx, setIdx, field, val) {
+      const ex = state.plan[selectedDayIndex].exercises[exIdx];
+      if (!ex || !ex.sets[setIdx]) return;
+      const num = parseFloat(val);
+      ex.sets[setIdx][field] = isNaN(num) || num < 0 ? 0 : num;
+      saveStateDebounced();
+    }
+
+    function toggleSetDone(exIdx, setIdx) {
+      const ex = state.plan[selectedDayIndex].exercises[exIdx];
+      if (!ex || !ex.sets[setIdx]) return;
+      ex.sets[setIdx].done = !ex.sets[setIdx].done;
+      saveStateImmediate();
+      renderWorkoutsTab();
+    }
+
+    function addSet(exIdx) {
+      const ex = state.plan[selectedDayIndex].exercises[exIdx];
+      if (!ex) return;
+      const last = ex.sets[ex.sets.length - 1] || { weight: 10, reps: 10 };
+      ex.sets.push({ weight: last.weight, reps: last.reps, done: false });
+      saveStateImmediate();
+      renderWorkoutsTab();
+    }
+
+    function deleteSet(exIdx, setIdx) {
+      const ex = state.plan[selectedDayIndex].exercises[exIdx];
+      if (!ex) return;
+      if (ex.sets.length <= 1) {
+        showToast('Должен остаться минимум 1 подход');
+        return;
+      }
+      ex.sets.splice(setIdx, 1);
+      saveStateImmediate();
+      renderWorkoutsTab();
+    }
+
+    function deleteExercise(exIdx) {
+      state.plan[selectedDayIndex].exercises.splice(exIdx, 1);
+      saveStateImmediate();
+      renderWorkoutsTab();
+      showToast('Упражнение удалено');
+    }
+
+    function finishWorkout() {
+      const day = state.plan[selectedDayIndex];
+      if (!day || day.location === 'rest') return;
+
+      let totalSets = 0;
+      let totalTonnage = 0;
+      const summary = [];
+
+      day.exercises.forEach(ex => {
+        const done = ex.sets.filter(s => s.done);
+        const used = done.length > 0 ? done : ex.sets;
+        let maxW = 0;
+        let vol = 0;
+        used.forEach(s => {
+          const w = Number(s.weight) || 0;
+          const r = Number(s.reps) || 0;
+          if (w > maxW) maxW = w;
+          vol += w * r;
+          totalSets += 1;
+        });
+        totalTonnage += vol;
+        summary.push({
+          name: ex.name,
+          group: ex.group || inferMuscleGroup(ex.name),
+          setsCount: used.length,
+          maxWeight: maxW,
+          volume: Math.round(vol)
+        });
+      });
+
+      if (totalSets === 0) {
+        showToast('Добавьте хотя бы одно упражнение');
+        return;
+      }
+
+      const date = todayISO();
+      state.history.unshift({
+        id: uid(),
+        date,
+        dayName: day.name,
+        focus: day.focus,
+        location: day.location,
+        durationSec: stopwatch.elapsedSec || 1800,
+        totalSets,
+        tonnage: Math.round(totalTonnage),
+        exercises: summary
+      });
+
+      updateStreakOnWorkout(date);
+      day.exercises.forEach(ex => ex.sets.forEach(s => { s.done = false; }));
+      resetStopwatch();
+      stopRestTimer();
+
+      saveStateImmediate();
+      renderAll();
+      showToast('Тренировка сохранена! Прогресс обновлен');
+    }
+
+    function renderWorkoutsTab() {
+      const el = document.getElementById('view-workouts');
+      const day = state.plan[selectedDayIndex];
+      const isGym = day.location === 'gym';
+      const isHome = day.location === 'home';
+      const isRest = day.location === 'rest';
+
+      // Day Strip
+      let html = '<div class="day-strip">';
+      state.plan.forEach((d, idx) => {
+        const active = idx === selectedDayIndex;
+        const dotColor = d.location === 'gym'
+          ? (active ? '#ffffff' : 'var(--accent)')
+          : d.location === 'home'
+            ? (active ? '#ffffff' : 'var(--emerald)')
+            : (active ? 'rgba(255,255,255,0.55)' : 'var(--text-faint)');
+        html += `
+          <button onclick="selectDay(${idx})" class="day-btn ${active ? '' : 'glass'}"
+            style="${active ? 'background:var(--day-active-bg);color:var(--day-active-text);box-shadow:0 6px 16px rgba(15,23,42,0.16);' : 'color:var(--text-main);'}">
+            <span class="font-display">${d.short}</span>
+            <span class="day-dot" style="background:${dotColor};"></span>
+          </button>
+        `;
+      });
+      html += '</div>';
+
+      // Day Header + 3-Position Switcher + Timers
+      html += `
+        <div class="glass card col gap-12">
+          <div class="col gap-10">
+            <div class="row-between">
+              <div>
+                <div class="row gap-6" style="margin-bottom:4px;">
+                  <span class="badge ${isGym ? 'badge-gym' : isHome ? 'badge-home' : 'badge-rest'}">${locationLabel(day.location)}</span>
+                  <span class="t-xs c-muted fw-500">${day.name}</span>
+                </div>
+                <div class="t-base fw-700 font-display c-main">${isRest ? 'День восстановления' : escapeHtml(day.focus)}</div>
+              </div>
+            </div>
+
+            <div class="segmented surface-subtle">
+              <button onclick="setDayLocation('gym')" class="seg-btn" style="${isGym ? 'background:var(--accent);color:#fff;' : ''}">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/></svg>
+                Зал
+              </button>
+              <button onclick="setDayLocation('home')" class="seg-btn" style="${isHome ? 'background:var(--emerald);color:#fff;' : ''}">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                Дом
+              </button>
+              <button onclick="setDayLocation('rest')" class="seg-btn" style="${isRest ? 'background:var(--text-main);color:var(--bg-base);' : ''}">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                Отдых
+              </button>
+            </div>
+          </div>
+
+          ${!isRest ? `
+            <div class="divider"></div>
+            <div class="col gap-10">
+              <div class="row-between">
+                <div class="row gap-6">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="c-muted"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span id="sw-display" class="t-base fw-800 num">${formatDuration(stopwatch.elapsedSec)}</span>
+                </div>
+                <div class="row gap-6">
+                  <button id="sw-btn" onclick="toggleStopwatch()" class="btn btn-sm btn-primary">${stopwatch.running ? 'Пауза' : 'Старт'}</button>
+                  <button onclick="resetStopwatch()" class="btn btn-sm btn-subtle">Сброс</button>
+                </div>
+              </div>
+
+              <div class="col gap-6">
+                <div class="row-between">
+                  <div class="row gap-6">
+                    <span class="t-xs c-muted fw-600">Отдых</span>
+                    <span id="rest-display" class="t-sm fw-800 num c-accent">${formatDuration(restTimer.remainingSec)}</span>
+                  </div>
+                  <div class="row gap-4">
+                    <button onclick="adjustRestTimer(-15)" class="btn btn-xs btn-subtle num">-15</button>
+                    <button onclick="startRestTimer(60)" class="btn btn-xs btn-subtle num">60с</button>
+                    <button onclick="startRestTimer(90)" class="btn btn-xs btn-subtle num">90с</button>
+                    <button onclick="startRestTimer(120)" class="btn btn-xs btn-subtle num">120с</button>
+                    <button onclick="adjustRestTimer(15)" class="btn btn-xs btn-subtle num">+15</button>
+                    <button id="rest-stop" onclick="stopRestTimer()" class="btn btn-xs btn-danger ${restTimer.remainingSec > 0 ? '' : 'hidden'}">Стоп</button>
+                  </div>
+                </div>
+                <div class="progress-track" style="height:4px;">
+                  <div id="rest-bar" class="progress-fill" style="width:${restTimer.totalSec > 0 ? Math.max(0, (restTimer.remainingSec / restTimer.totalSec) * 100) : 0}%;"></div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      if (isRest) {
+        html += `
+          <div class="glass card col gap-12 text-center">
+            <div class="surface-subtle" style="width:52px;height:52px;border-radius:18px;margin:0 auto;display:flex;align-items:center;justify-content:center;color:var(--accent);">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </div>
+            <div class="col gap-4">
+              <div class="t-base fw-700 font-display c-main">День восстановления</div>
+              <div class="t-sm c-muted">
+                Качественный отдых ускоряет рост мышц и не сбрасывает серию.
+                ${day.exercises.length > 0 ? `Упражнений в памяти: ${day.exercises.length} — они вернутся при переключении.` : ''}
+              </div>
+            </div>
+            <div class="grid-2" style="text-align:left;">
+              <div class="surface-subtle card-sm">
+                <div class="t-xs c-muted fw-600">Сон</div>
+                <div class="t-sm fw-700 c-main">7–8 часов</div>
+              </div>
+              <div class="surface-subtle card-sm">
+                <div class="t-xs c-muted fw-600">Белок</div>
+                <div class="t-sm fw-700 c-main">170–185 г</div>
+              </div>
+              <div class="surface-subtle card-sm">
+                <div class="t-xs c-muted fw-600">Вода</div>
+                <div class="t-sm fw-700 c-main">2.5–3 литра</div>
+              </div>
+              <div class="surface-subtle card-sm">
+                <div class="t-xs c-muted fw-600">Активность</div>
+                <div class="t-sm fw-700 c-main">Легкая ходьба</div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <button onclick="setDayLocation('home')" class="btn btn-subtle">Вернуть Дом</button>
+              <button onclick="setDayLocation('gym')" class="btn btn-primary">Вернуть Зал</button>
+            </div>
+          </div>
+        `;
+      } else {
+        if (day.exercises.length === 0) {
+          html += `
+            <div class="glass card col gap-10 text-center">
+              <div class="t-base fw-700 font-display c-main">Список упражнений пуст</div>
+              <div class="t-sm c-muted">Добавьте упражнения или переключите день на «Отдых».</div>
+              <button onclick="openExercisePicker('add')" class="btn btn-primary">+ Добавить упражнение</button>
+            </div>
+          `;
+        } else {
+          day.exercises.forEach((ex, exIdx) => {
+            html += `
+              <div class="glass card col gap-10">
+                <div class="row-between">
+                  <div style="min-width:0;">
+                    <div class="t-base fw-700 font-display c-main" style="word-break:break-word;">${escapeHtml(ex.name)}</div>
+                    <div class="t-xs c-muted fw-500">${escapeHtml(ex.group || inferMuscleGroup(ex.name))} • ${ex.sets.length} подх.</div>
+                  </div>
+                  <div class="row gap-4" style="flex-shrink:0;">
+                    <button onclick="openExercisePicker('replace', ${exIdx})" class="mini-icon-btn" title="Заменить упражнение">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                    </button>
+                    <button onclick="deleteExercise(${exIdx})" class="mini-icon-btn danger" title="Удалить упражнение">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="set-head">
+                  <span>#</span>
+                  <span style="text-align:center;">Вес (кг)</span>
+                  <span style="text-align:center;">Повт.</span>
+                  <span style="text-align:center;">Ок</span>
+                  <span></span>
+                </div>
+
+                <div class="col gap-6">
+                  ${ex.sets.map((s, sIdx) => `
+                    <div class="set-row ${s.done ? 'is-done' : ''}">
+                      <span class="set-num num">${sIdx + 1}</span>
+                      <input type="number" step="0.5" min="0" value="${s.weight}"
+                        oninput="updateSetField(${exIdx}, ${sIdx}, 'weight', this.value)"
+                        class="glass-input set-input num" />
+                      <input type="number" step="1" min="0" value="${s.reps}"
+                        oninput="updateSetField(${exIdx}, ${sIdx}, 'reps', this.value)"
+                        class="glass-input set-input num" />
+                      <button onclick="toggleSetDone(${exIdx}, ${sIdx})" class="set-check ${s.done ? 'done' : ''}" title="Выполнено">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      </button>
+                      <button onclick="deleteSet(${exIdx}, ${sIdx})" class="mini-icon-btn danger" title="Удалить подход">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <button onclick="addSet(${exIdx})" class="btn btn-sm btn-subtle btn-full">+ Подход</button>
+              </div>
+            `;
+          });
+
+          html += `
+            <div class="col gap-8">
+              <button onclick="openExercisePicker('add')" class="btn btn-lg btn-subtle btn-full">+ Добавить упражнение</button>
+              <button onclick="finishWorkout()" class="btn btn-lg btn-emerald btn-full">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Завершить тренировку
+              </button>
+            </div>
+          `;
+        }
+      }
+
+      el.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 8. SMOOTH NATIVE SVG LINE / AREA CHART
+    // =========================================================================
+    function buildSvgChart(points, strokeColor, unit) {
+      if (!points || points.length === 0) {
+        return `<div class="chart-box surface-subtle row" style="justify-content:center;color:var(--text-muted);font-size:12px;">Нет данных для графика</div>`;
+      }
+
+      const W = 380;
+      const H = 168;
+      const padL = 40;
+      const padR = 16;
+      const padT = 18;
+      const padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const vals = points.map(p => p.value);
+      let minV = Math.min(...vals);
+      let maxV = Math.max(...vals);
+      if (minV === maxV) {
+        minV = Math.max(0, minV - 2);
+        maxV = maxV + 2;
+      } else {
+        const pad = (maxV - minV) * 0.16;
+        minV = Math.max(0, minV - pad);
+        maxV = maxV + pad;
+      }
+
+      const pts = points.map((p, i) => ({
+        x: points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW,
+        y: padT + plotH - ((p.value - minV) / (maxV - minV)) * plotH,
+        label: p.label,
+        value: p.value
+      }));
+
+      // Smooth cubic bezier path
+      let linePath = `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+      for (let i = 1; i < pts.length; i++) {
+        const prev = pts[i - 1];
+        const curr = pts[i];
+        const cx = ((prev.x + curr.x) / 2).toFixed(1);
+        linePath += ` C${cx},${prev.y.toFixed(1)} ${cx},${curr.y.toFixed(1)} ${curr.x.toFixed(1)},${curr.y.toFixed(1)}`;
+      }
+
+      const areaPath = pts.length > 1
+        ? `${linePath} L${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`
+        : '';
+
+      const grid = [0, 0.5, 1].map(t => {
+        const y = padT + plotH * (1 - t);
+        const v = minV + (maxV - minV) * t;
+        const txt = v >= 100 ? Math.round(v) : v.toFixed(1);
+        return `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" stroke-dasharray="3 3" stroke-width="1"/>
+          <text x="${padL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="var(--chart-text)" font-size="10">${txt}</text>
+        `;
+      }).join('');
+
+      const xIdx = pts.length <= 4 ? pts.map((_, i) => i) : [0, Math.floor((pts.length - 1) / 2), pts.length - 1];
+      const xLabels = [...new Set(xIdx)].map(i => `
+        <text x="${pts[i].x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--chart-text)" font-size="10">${escapeHtml(pts[i].label)}</text>
+      `).join('');
+
+      const dots = pts.map(p => `
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="var(--chart-point-fill)" stroke="${strokeColor}" stroke-width="2.3">
+          <title>${escapeHtml(p.label)}: ${p.value} ${unit}</title>
+        </circle>
+      `).join('');
+
+      const gid = 'cg_' + Math.random().toString(36).slice(2, 8);
+      return `
+        <div class="chart-box surface-subtle">
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.01"/>
+              </linearGradient>
+            </defs>
+            ${grid}
+            ${areaPath ? `<path d="${areaPath}" fill="url(#${gid})"/>` : ''}
+            <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round"/>
+            ${dots}
+            ${xLabels}
+          </svg>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. TAB 2: STATISTICS
+    // =========================================================================
+    function setStatsMetric(m) {
+      state.statsMetric = m;
+      saveStateImmediate();
+      renderStatsTab();
+    }
+
+    function deleteHistoryEntry(id) {
+      state.history = state.history.filter(h => h.id !== id);
+      saveStateImmediate();
+      renderStatsTab();
+      renderAwardsTab();
+      showToast('Запись удалена');
+    }
+
+    function renderStatsTab() {
+      const el = document.getElementById('view-stats');
+      const total = state.history.length;
+      const gym = state.history.filter(h => h.location === 'gym').length;
+      const home = state.history.filter(h => h.location === 'home').length;
+      const sets = state.history.reduce((a, h) => a + (Number(h.totalSets) || 0), 0);
+      const tonnageTons = (state.history.reduce((a, h) => a + (Number(h.tonnage) || 0), 0) / 1000).toFixed(2);
+
+      const exName = state.selectedStatsExercise || 'Приседания со штангой';
+      const isVol = state.statsMetric === 'volume';
+      const points = [];
+      [...state.history].reverse().forEach(h => {
+        if (!Array.isArray(h.exercises)) return;
+        const found = h.exercises.find(e => e.name === exName);
+        if (found) {
+          points.push({
+            label: formatDateShort(h.date),
+            value: isVol ? (Number(found.volume) || 0) : (Number(found.maxWeight) || 0)
+          });
+        }
+      });
+
+      el.innerHTML = `
+        <div class="grid-2">
+          <div class="glass card-sm">
+            <div class="t-xs c-muted fw-600">Всего тренировок</div>
+            <div class="t-xl fw-800 num c-main" style="margin-top:3px;">${total}</div>
+          </div>
+          <div class="glass card-sm">
+            <div class="t-xs c-muted fw-600">Зал / Дом</div>
+            <div class="t-xl fw-800 num c-main" style="margin-top:3px;">${gym} <span class="c-muted t-base">/</span> ${home}</div>
+          </div>
+          <div class="glass card-sm">
+            <div class="t-xs c-muted fw-600">Выполнено подходов</div>
+            <div class="t-xl fw-800 num c-main" style="margin-top:3px;">${sets}</div>
+          </div>
+          <div class="glass card-sm">
+            <div class="t-xs c-muted fw-600">Общий тоннаж</div>
+            <div class="t-xl fw-800 num c-main" style="margin-top:3px;">${tonnageTons} <span class="t-xs c-muted">т</span></div>
+          </div>
+        </div>
+
+        <div class="glass card col gap-10">
+          <div class="row-between">
+            <div class="t-base fw-700 font-display c-main">Прогресс упражнения</div>
+          </div>
+
+          <button onclick="openExercisePicker('stats')" class="picker-item">
+            <span class="t-sm fw-600 c-main" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(exName)}</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="c-muted"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+
+          <div class="segmented segmented-2 surface-subtle">
+            <button onclick="setStatsMetric('weight')" class="seg-btn" style="${!isVol ? 'background:var(--accent);color:#fff;' : ''}">Макс. вес (кг)</button>
+            <button onclick="setStatsMetric('volume')" class="seg-btn" style="${isVol ? 'background:var(--accent);color:#fff;' : ''}">Объем (кг)</button>
+          </div>
+
+          ${buildSvgChart(points, 'var(--chart-line)', 'кг')}
+        </div>
+
+        <div class="glass card col gap-10">
+          <div class="t-base fw-700 font-display c-main">История тренировок</div>
+          ${state.history.length === 0 ? `
+            <div class="t-sm c-muted text-center" style="padding:16px 0;">Пока нет завершенных тренировок.</div>
+          ` : `
+            <div class="col gap-8">
+              ${state.history.slice(0, 20).map(h => `
+                <div class="surface-subtle card-sm row-between">
+                  <div class="col gap-4" style="min-width:0;">
+                    <div class="row gap-6">
+                      <span class="badge ${h.location === 'gym' ? 'badge-gym' : 'badge-home'}">${locationLabel(h.location)}</span>
+                      <span class="t-xs c-muted fw-600">${formatDateShort(h.date)} • ${escapeHtml(h.dayName || '')}</span>
+                    </div>
+                    <div class="t-sm fw-700 num c-main">${Math.round((h.durationSec || 0) / 60)} мин • ${h.totalSets || 0} подх. • ${(h.tonnage || 0).toLocaleString('ru-RU')} кг</div>
+                  </div>
+                  <button onclick="deleteHistoryEntry('${h.id}')" class="mini-icon-btn danger" title="Удалить">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. TAB 3: WEIGHT TRACKER (STRICTLY NO START / TARGET WEIGHT)
+    // =========================================================================
+    function addWeightEntry(e) {
+      e.preventDefault();
+      const wEl = document.getElementById('weight-val-input');
+      const dEl = document.getElementById('weight-date-input');
+      const val = parseFloat(wEl.value);
+      const date = dEl.value || todayISO();
+      if (isNaN(val) || val < 20 || val > 300) {
+        showToast('Введите корректный вес');
+        return;
+      }
+      state.weightLogs.push({ id: uid(), date, weight: Math.round(val * 10) / 10 });
+      state.weightLogs.sort((a, b) => a.date.localeCompare(b.date));
+      saveStateImmediate();
+      renderWeightTab();
+      renderAwardsTab();
+      showToast('Замер веса сохранен');
+    }
+
+    function deleteWeightEntry(id) {
+      state.weightLogs = state.weightLogs.filter(w => w.id !== id);
+      saveStateImmediate();
+      renderWeightTab();
+      renderAwardsTab();
+      showToast('Замер удален');
+    }
+
+    function renderWeightTab() {
+      const el = document.getElementById('view-weight');
+      const sorted = [...state.weightLogs].sort((a, b) => a.date.localeCompare(b.date));
+      const latest = sorted[sorted.length - 1];
+      const prev = sorted.length >= 2 ? sorted[sorted.length - 2] : null;
+      const delta = latest && prev ? Math.round((latest.weight - prev.weight) * 10) / 10 : null;
+
+      let deltaHtml = '<span class="t-xs c-muted">Первый замер</span>';
+      if (delta !== null) {
+        const sign = delta > 0 ? '+' : '';
+        const col = delta <= 0 ? 'var(--emerald)' : 'var(--rose)';
+        deltaHtml = `<span class="t-sm fw-700 num" style="color:${col};">${sign}${delta.toFixed(1)} кг к прошлому</span>`;
+      }
+
+      const chartPts = sorted.slice(-20).map(w => ({ label: formatDateShort(w.date), value: w.weight }));
+
+      el.innerHTML = `
+        <div class="glass card col gap-6">
+          <div class="t-xs c-muted fw-600">Текущий вес</div>
+          <div class="row-between">
+            <div class="t-2xl fw-800 num c-main">${latest ? latest.weight.toFixed(1) : '—'} <span class="t-base c-muted">кг</span></div>
+            ${deltaHtml}
+          </div>
+        </div>
+
+        <form onsubmit="addWeightEntry(event)" class="glass card col gap-10">
+          <div class="t-base fw-700 font-display c-main">Новый замер</div>
+          <div class="grid-2">
+            <input id="weight-val-input" type="number" step="0.1" min="20" max="300" value="${latest ? latest.weight : 93.2}" class="glass-input num" required />
+            <input id="weight-date-input" type="date" value="${todayISO()}" class="glass-input" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Записать вес</button>
+        </form>
+
+        <div class="glass card col gap-10">
+          <div class="t-base fw-700 font-display c-main">Динамика веса</div>
+          ${buildSvgChart(chartPts, 'var(--chart-weight)', 'кг')}
+        </div>
+
+        <div class="glass card col gap-10">
+          <div class="t-base fw-700 font-display c-main">История замеров</div>
+          ${sorted.length === 0 ? `
+            <div class="t-sm c-muted text-center" style="padding:14px 0;">Записей пока нет</div>
+          ` : `
+            <div class="col gap-6" style="max-height:260px;overflow-y:auto;">
+              ${[...sorted].reverse().map(w => `
+                <div class="surface-subtle card-sm row-between">
+                  <div class="row gap-10">
+                    <span class="t-sm fw-700 num c-main">${w.weight.toFixed(1)} кг</span>
+                    <span class="t-xs c-muted">${formatDateShort(w.date)}</span>
+                  </div>
+                  <button onclick="deleteWeightEntry('${w.id}')" class="mini-icon-btn danger" title="Удалить">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. TAB 4: ACHIEVEMENTS (15 UNIQUE SVG MEDALLIONS, 5 TIERS, FILTERS)
+    // =========================================================================
+    function setAwardFilter(cat) {
+      awardFilter = cat;
+      renderAwardsTab();
+    }
+
+    function computeMetrics() {
+      const m = {
+        totalWorkouts: state.history.length,
+        bestStreak: Math.max(state.streak.best || 0, state.streak.current || 0),
+        gymWorkouts: 0,
+        homeWorkouts: 0,
+        totalSets: 0,
+        totalTonnage: 0,
+        maxSessionTonnage: 0,
+        armSets: 0,
+        forearmSets: 0,
+        legSets: 0,
+        backSets: 0,
+        chestSets: 0,
+        weightLogs: state.weightLogs.length,
+        activeWeeks: 0,
+        totalMinutes: 0
+      };
+
+      const weeks = new Set();
+      state.history.forEach(h => {
+        if (h.location === 'gym') m.gymWorkouts += 1;
+        if (h.location === 'home') m.homeWorkouts += 1;
+        m.totalSets += Number(h.totalSets) || 0;
+        const t = Number(h.tonnage) || 0;
+        m.totalTonnage += t;
+        if (t > m.maxSessionTonnage) m.maxSessionTonnage = t;
+        m.totalMinutes += (Number(h.durationSec) || 0) / 60;
+
+        if (h.date) {
+          const d = new Date(h.date);
+          if (!isNaN(d.getTime())) {
+            const first = new Date(d.getFullYear(), 0, 1);
+            const wk = Math.ceil((((d - first) / 86400000) + first.getDay() + 1) / 7);
+            weeks.add(`${d.getFullYear()}-W${wk}`);
+          }
+        }
+
+        if (Array.isArray(h.exercises)) {
+          h.exercises.forEach(ex => {
+            const g = ex.group || inferMuscleGroup(ex.name);
+            const sc = Number(ex.setsCount) || 0;
+            if (g === 'Руки') m.armSets += sc;
+            else if (g === 'Предплечья') m.forearmSets += sc;
+            else if (g === 'Ноги') m.legSets += sc;
+            else if (g === 'Спина') m.backSets += sc;
+            else if (g === 'Грудь') m.chestSets += sc;
+          });
+        }
+      });
+
+      m.activeWeeks = weeks.size;
+      return m;
+    }
+
+    function renderAwardsTab() {
+      const el = document.getElementById('view-awards');
+      const metrics = computeMetrics();
+      let unlockedTotal = 0;
+
+      const evaluated = ACHIEVEMENTS_DEF.map(a => {
+        const val = a.calc(metrics);
+        let tierIdx = -1;
+        for (let i = 0; i < a.levels.length; i++) {
+          if (val >= a.levels[i]) tierIdx = i;
+        }
+        unlockedTotal += (tierIdx + 1);
+        return { ...a, val, tierIdx };
+      });
+
+      const filtered = awardFilter === 'Все' ? evaluated : evaluated.filter(a => a.cat === awardFilter);
+      const cats = ['Все', 'Тренировки', 'Дисциплина', 'Объем'];
+
+      const cardsHtml = filtered.map(a => {
+        const unlocked = a.tierIdx >= 0;
+        const st = unlocked ? TIER_STYLES[a.tierIdx] : null;
+        const tierLabel = unlocked ? TIER_NAMES[a.tierIdx] : 'Не открыто';
+        const nextTarget = a.tierIdx < 4 ? a.levels[a.tierIdx + 1] : a.levels[4];
+        const pct = Math.min(100, Math.round((a.val / nextTarget) * 100));
+
+        const medStyle = unlocked
+          ? `background:${st.bg};border-color:${st.border};color:${st.color};box-shadow:${st.glow};`
+          : '';
+
+        const dotsHtml = [0, 1, 2, 3, 4].map(i => `
+          <span class="tier-dot" style="${i <= a.tierIdx ? 'background:' + TIER_STYLES[i].color + ';' : ''}"></span>
+        `).join('');
+
+        return `
+          <div class="glass card-sm award-card">
+            <div class="medallion" style="${medStyle}">
+              ${AWARD_ICONS[a.id]}
+            </div>
+            <div class="col gap-6" style="flex:1;min-width:0;">
+              <div class="row-between">
+                <div style="min-width:0;">
+                  <div class="t-sm fw-700 font-display c-main">${a.title}</div>
+                  <div class="t-xs c-muted">${a.desc}</div>
+                </div>
+                <span class="badge" style="${unlocked ? `background:${st.bg};color:${st.color};` : 'background:var(--surface-subtle);color:var(--text-faint);'}flex-shrink:0;">
+                  ${tierLabel}
+                </span>
+              </div>
+
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%;background:${unlocked ? st.color : 'var(--accent)'};"></div>
+              </div>
+
+              <div class="row-between">
+                <span class="t-xs c-muted num">${a.val.toLocaleString('ru-RU')} / ${nextTarget.toLocaleString('ru-RU')} ${a.unit}</span>
+                <div class="tier-dots">${dotsHtml}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="glass card col gap-8">
+          <div class="row-between">
+            <div>
+              <div class="t-xs c-muted fw-600">Открыто ступеней</div>
+              <div class="t-xl fw-800 num c-main">${unlockedTotal} <span class="t-sm c-muted">/ 75</span></div>
+            </div>
+            <div class="t-sm fw-800 num c-accent">${Math.round((unlockedTotal / 75) * 100)}%</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${Math.round((unlockedTotal / 75) * 100)}%;"></div>
+          </div>
+        </div>
+
+        <div class="pills-row">
+          ${cats.map(c => `<button onclick="setAwardFilter('${c}')" class="pill-btn ${awardFilter === c ? 'active' : ''}">${c}</button>`).join('')}
+        </div>
+
+        <div class="col gap-8">${cardsHtml}</div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. MODALS: EXERCISE PICKER, STREAK, BACKUP / RESET
+    // =========================================================================
+    function openModal(html) {
+      document.getElementById('modal-box').innerHTML = html;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function onModalBackdropClick(e) {
+      if (e.target.id === 'modal-overlay') closeModal();
+    }
+
+    // --- Custom Glass Exercise Picker ---
+    function openExercisePicker(mode, replaceIdx) {
+      pickerState.mode = mode;
+      pickerState.replaceIdx = typeof replaceIdx === 'number' ? replaceIdx : -1;
+      pickerState.query = '';
+      pickerState.group = 'Все';
+      renderPickerModal();
+    }
+
+    function setPickerGroup(g) {
+      pickerState.group = g;
+      renderPickerModal();
+    }
+
+    function setPickerQuery(q) {
+      pickerState.query = q;
+      renderPickerList();
+    }
+
+    function getAllExercises() {
+      const map = new Map();
+      EXERCISE_LIBRARY.forEach(e => map.set(e.name, e));
+      state.customExercises.forEach(e => map.set(e.name, e));
+      state.plan.forEach(d => d.exercises.forEach(e => {
+        if (!map.has(e.name)) map.set(e.name, { name: e.name, group: e.group || inferMuscleGroup(e.name), sets: 3, reps: 10, weight: 10 });
+      }));
+      return Array.from(map.values());
+    }
+
+    function selectExerciseFromPicker(name) {
+      const all = getAllExercises();
+      const found = all.find(e => e.name === name) || { name, group: inferMuscleGroup(name), sets: 3, reps: 12, weight: 10 };
+
+      if (pickerState.mode === 'add') {
+        const day = state.plan[selectedDayIndex];
+        if (day.location === 'rest') day.location = 'home';
+        day.exercises.push({
+          id: uid(),
+          name: found.name,
+          group: found.group,
+          sets: makeSets(found.sets || 3, found.weight || 10, found.reps || 12)
+        });
+        saveStateImmediate();
+        renderWorkoutsTab();
+        showToast('Упражнение добавлено');
+      } else if (pickerState.mode === 'replace' && pickerState.replaceIdx >= 0) {
+        const day = state.plan[selectedDayIndex];
+        const prev = day.exercises[pickerState.replaceIdx];
+        if (prev) {
+          day.exercises[pickerState.replaceIdx] = {
+            id: uid(),
+            name: found.name,
+            group: found.group,
+            sets: makeSets(found.sets || prev.sets.length || 3, found.weight || 10, found.reps || 12)
+          };
+          saveStateImmediate();
+          renderWorkoutsTab();
+          showToast('Упражнение заменено');
+        }
+      } else {
+        state.selectedStatsExercise = found.name;
+        saveStateImmediate();
+        renderStatsTab();
+      }
+      closeModal();
+    }
+
+    function createCustomExercise(e) {
+      e.preventDefault();
+      const name = (document.getElementById('custom-ex-name').value || '').trim();
+      const group = document.getElementById('custom-ex-group').value || 'Руки';
+      if (!name) return;
+      state.customExercises.push({ name, group, sets: 3, reps: 12, weight: 10 });
+      saveStateImmediate();
+      selectExerciseFromPicker(name);
+    }
+
+    function renderPickerList() {
+      const wrap = document.getElementById('picker-list');
+      if (!wrap) return;
+      const q = pickerState.query.trim().toLowerCase();
+      const items = getAllExercises().filter(e => {
+        const mg = pickerState.group === 'Все' || e.group === pickerState.group;
+        const mq = !q || e.name.toLowerCase().includes(q);
+        return mg && mq;
+      });
+
+      if (items.length === 0) {
+        wrap.innerHTML = '<div class="t-sm c-muted text-center" style="padding:16px 0;">Ничего не найдено</div>';
+        return;
+      }
+
+      wrap.innerHTML = items.map(e => `
+        <button onclick="selectExerciseFromPicker('${escapeHtml(e.name).replace(/'/g, "\\'")}')" class="picker-item">
+          <div style="min-width:0;">
+            <div class="t-sm fw-600 c-main">${escapeHtml(e.name)}</div>
+            <div class="t-xs c-muted">${escapeHtml(e.group)}</div>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="c-accent"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      `).join('');
+    }
+
+    function renderPickerModal() {
+      const title = pickerState.mode === 'add'
+        ? 'Добавить упражнение'
+        : pickerState.mode === 'replace'
+          ? 'Заменить упражнение'
+          : 'Упражнение для графика';
+
+      openModal(`
+        <div class="col gap-12">
+          <div class="row-between">
+            <div class="t-lg fw-700 font-display c-main">${title}</div>
+            <button onclick="closeModal()" class="icon-btn surface-subtle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <input type="text" placeholder="Поиск упражнения..." value="${escapeHtml(pickerState.query)}"
+            oninput="setPickerQuery(this.value)" class="glass-input" />
+
+          <div class="pills-row">
+            ${MUSCLE_GROUPS.map(g => `<button onclick="setPickerGroup('${g}')" class="pill-btn ${pickerState.group === g ? 'active' : ''}">${g}</button>`).join('')}
+          </div>
+
+          <div id="picker-list" class="col gap-6" style="max-height:240px;overflow-y:auto;"></div>
+
+          ${pickerState.mode !== 'stats' ? `
+            <div class="divider"></div>
+            <form onsubmit="createCustomExercise(event)" class="col gap-8">
+              <div class="t-xs fw-700 c-muted">Создать свое упражнение</div>
+              <input id="custom-ex-name" type="text" placeholder="Название упражнения" class="glass-input" required />
+              <div class="row gap-6">
+                <select id="custom-ex-group" class="glass-input" style="flex:1;">
+                  ${MUSCLE_GROUPS.filter(g => g !== 'Все').map(g => `<option value="${g}">${g}</option>`).join('')}
+                </select>
+                <button type="submit" class="btn btn-primary">Создать</button>
+              </div>
+            </form>
+          ` : ''}
+        </div>
+      `);
+      renderPickerList();
+    }
+
+    // --- Streak Modal ---
+    function openStreakModal() {
+      const cur = state.streak.current || 0;
+      const best = state.streak.best || 0;
+      const tier = getStreakTier(cur);
+
+      openModal(`
+        <div class="col gap-12">
+          <div class="row-between">
+            <div class="t-lg fw-700 font-display c-main">Огонь дисциплины</div>
+            <button onclick="closeModal()" class="icon-btn surface-subtle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="surface-subtle card-sm row gap-12">
+            <div style="color:var(--text-main);">${burningDumbbellSvg(tier, 38)}</div>
+            <div>
+              <div class="t-xl fw-800 num c-main">${cur} дн.</div>
+              <div class="t-xs c-muted">Рекорд: ${best} дн. • ${tier.name}</div>
+            </div>
+          </div>
+
+          <div class="col gap-6">
+            <div class="t-xs fw-700 c-muted">7 ступеней цвета пламени</div>
+            ${STREAK_TIERS.map(t => `
+              <div class="surface-subtle card-sm row-between" style="${t.label === tier.label ? 'border-color:' + t.outer + ';' : ''}">
+                <div class="row gap-8">
+                  <span style="width:12px;height:12px;border-radius:999px;background:${t.outer};display:inline-block;"></span>
+                  <span class="t-sm fw-600 c-main">${t.label}</span>
+                </div>
+                <span class="t-xs c-muted">${t.name}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    // --- Backup / Reset Modal ---
+    let resetArmed = false;
+
+    function openBackupModal() {
+      resetArmed = false;
+      openModal(`
+        <div class="col gap-12">
+          <div class="row-between">
+            <div class="t-lg fw-700 font-display c-main">Резервная копия</div>
+            <button onclick="closeModal()" class="icon-btn surface-subtle">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="grid-2">
+            <button onclick="exportJsonFile()" class="btn btn-primary">Скачать JSON</button>
+            <button onclick="copyJsonBackup()" class="btn btn-subtle">Копировать код</button>
+          </div>
+
+          <div class="col gap-6">
+            <div class="t-xs fw-700 c-muted">Импорт из JSON</div>
+            <textarea id="import-json-area" rows="4" placeholder="Вставьте сохраненный JSON..." class="glass-input" style="resize:vertical;font-size:12px;"></textarea>
+            <button onclick="importJsonBackup()" class="btn btn-emerald btn-full">Восстановить прогресс</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <button id="reset-btn" onclick="handleResetCache()" class="btn btn-danger btn-full">Сбросить кэш</button>
+        </div>
+      `);
+    }
+
+    function exportJsonFile() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `tracker-backup-${todayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Файл JSON скачан');
+      } catch (e) {
+        showToast('Не удалось скачать файл');
+      }
+    }
+
+    function copyJsonBackup() {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = JSON.stringify(state);
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Код скопирован в буфер обмена');
+      } catch (e) {
+        showToast('Не удалось скопировать');
+      }
+    }
+
+    function importJsonBackup() {
+      const area = document.getElementById('import-json-area');
+      if (!area || !area.value.trim()) {
+        showToast('Вставьте JSON для импорта');
+        return;
+      }
+      try {
+        state = validateState(JSON.parse(area.value.trim()));
+        saveStateImmediate();
+        applyTheme(state.theme);
+        renderAll();
+        closeModal();
+        showToast('Прогресс восстановлен');
+      } catch (e) {
+        showToast('Ошибка: некорректный JSON');
+      }
+    }
+
+    function handleResetCache() {
+      const btn = document.getElementById('reset-btn');
+      if (!resetArmed) {
+        resetArmed = true;
+        if (btn) btn.textContent = 'Нажмите еще раз для подтверждения';
+        return;
+      }
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = createDefaultState();
+      saveStateImmediate();
+      applyTheme(state.theme);
+      renderAll();
+      closeModal();
+      showToast('Кэш сброшен к исходному плану');
+    }
+
+    // =========================================================================
+    // 13. INITIALIZATION
+    // =========================================================================
+    function renderAll() {
+      renderStreakHeader();
+      renderWorkoutsTab();
+      renderStatsTab();
+      renderWeightTab();
+      renderAwardsTab();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(state.theme);
+      renderAll();
+      switchTab('workouts');
+    });
+  </script>
+</body>
+</html>
